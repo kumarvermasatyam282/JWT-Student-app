@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import "./App.css";
  
-const API = "http://localhost:5000/api";
+const API = "https://jwt-student-app-murex.vercel.app/api";
  
 function App() {
     const [username, setUsername] = useState("");
