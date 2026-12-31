@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import swal from "sweetalert2";
 import "./App.css";
@@ -9,23 +9,25 @@ function App() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [token, setToken] = useState(localStorage.getItem("token") || "");
-  
-  // NEW: Store user info (includes photo)
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")) || null);
-  
+  const [user , setUser] = useState(JSON.parse(localStorage.getItem("user")) || null);
   const [students, setStudents] = useState([]);
   const [name, setName] = useState("");
   const [course, setCourse] = useState("");
   const [message, setMessage] = useState("");
 
-  // Login and receive the JWT from Express
+  // Load students automatically if token exists
+  useEffect(() => {
+    if (token) {
+      fetchStudents(token);
+    }
+  }, [token]);
+
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
       const response = await axios.post(`${API}/login`, { username, password });
       const receivedToken = response.data.token;
       
-      // NEW: Create user object with a dynamic photo based on username
       const userData = {
         username: username,
         photo: `https://ui-avatars.com/api/?name=${username}&background=8b5cf6&color=fff&size=128`
@@ -37,87 +39,93 @@ function App() {
       setToken(receivedToken);
       setUser(userData);
       setMessage("Login successful!");
-      await fetchStudents(receivedToken);
     } catch (error) {
       setMessage(error.response?.data?.message || "Login failed");
     }
   };
 
-  // Call a protected API with the Bearer token
   const fetchStudents = async (jwtToken = token) => {
     try {
       const response = await axios.get(`${API}/students`, {
         headers: { Authorization: `Bearer ${jwtToken}` }
       });
-      setStudents(response.data.students);
+      setStudents(response.data.students || []);
     } catch (error) {
-      setMessage(error.response?.data?.message || "Unable to fetch students");
+      setMessage("Unable to fetch students");
     }
   };
 
-  // Add a student
   const addStudent = async (e) => {
     e.preventDefault();
     const duplicate = students.some(
-      (student) =>
-        student.name.toLowerCase() === name.toLowerCase() &&
-        student.course.toLowerCase() === course.toLowerCase()
+      (s) => s.name.toLowerCase() === name.toLowerCase() && s.course.toLowerCase() === course.toLowerCase()
     );
     if (duplicate) {
       swal.fire("Student already exists");
       return;
     }
     try {
-      await axios.post(
-        `${API}/students`,
-        { name, course },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await axios.post(`${API}/students`, { name, course }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       setName("");
       setCourse("");
       setMessage("Student added successfully!");
-      await fetchStudents();
+      fetchStudents();
     } catch (error) {
-      setMessage(error.response?.data?.message || "Unable to add student");
+      setMessage("Unable to add student");
     }
   };
 
-  // Delete a student
   const deleteStudent = async (id) => {
     try {
       await axios.delete(`${API}/students/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      await fetchStudents();
-      setMessage("Student deleted successfully!");
+      fetchStudents();
+      setMessage("Student deleted!");
     } catch (error) {
-      setMessage(error.response?.data?.message || "Delete failed");
+      setMessage("Delete failed");
     }
   };
 
-  // Update a student
-  const updateStudent = async (id, updatedName, updatedCourse) => {
-    try {
-      await axios.put(
-        `${API}/students/${id}`,
-        { name: updatedName, course: updatedCourse },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      await fetchStudents();
-      setMessage("Student updated successfully!");
-    } catch (error) {
-      setMessage(error.response?.data?.message || "Update failed");
-    }
+  const handleEdit = (student) => {
+    swal.fire({
+      title: 'Update Student',
+      html: `
+        <input id="edit-name" class="swal2-input" placeholder="Name" value="${student.name}">
+        <input id="edit-course" class="swal2-input" placeholder="Course" value="${student.course}">
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Update',
+      preConfirm: () => {
+        return {
+          newName: document.getElementById('edit-name').value,
+          newCourse: document.getElementById('edit-course').value
+        }
+      }
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await axios.put(`${API}/students/${student.id}`, 
+            { name: result.value.newName, course: result.value.newCourse },
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          fetchStudents();
+          swal.fire("Updated!", "Student has been updated.", "success");
+        } catch (err) {
+          swal.fire("Error", "Update failed", "error");
+        }
+      }
+    });
   };
 
-  // Logout
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    localStorage.clear();
     setToken("");
     setUser(null);
     setStudents([]);
-    setMessage("Logged out successfully");
+    setMessage("Logged out");
   };
 
   return (
@@ -146,7 +154,6 @@ function App() {
         </form>
       ) : (
         <div>
-          {/* NEW: Stylish Profile Header with Photo */}
           <div className="profile-header">
             <div className="profile-info">
               <img src={user?.photo} alt="Profile" className="profile-img" />
@@ -156,10 +163,6 @@ function App() {
               </div>
             </div>
             <button className="logout-btn" onClick={logout}>Logout</button>
-          </div>
-
-          <div className="dashboard-actions">
-            <button onClick={() => fetchStudents()}>Refresh Student List</button>
           </div>
 
           <form onSubmit={addStudent} className="add-form">
@@ -197,13 +200,7 @@ function App() {
                   <td>{student.course}</td>
                   <td>
                     <button onClick={() => deleteStudent(student.id)}>Delete</button>
-                    <button onClick={() => {
-                      const newName = prompt("Enter new name", student.name);
-                      const newCourse = prompt("Enter new course", student.course);
-                      if(newName && newCourse) updateStudent(student.id, newName, newCourse);
-                    }}>
-                      Edit
-                    </button>
+                    <button onClick={() => handleEdit(student)}>Edit</button>
                   </td>
                 </tr>
               ))}
