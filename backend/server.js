@@ -183,6 +183,41 @@ app.delete("/api/students/:id", verifyToken, (req, res) => {
     });
 });
 
+app.patch("/api/students/:id", verifyToken, (req, res) => {
+    const id = Number(req.params.id);
+    const { name, course } = req.body || {};
+
+    const student = students.find(s => s.id === id);   
+
+    if (!student) {
+        return res.status(404).json({
+            message: "Student not found"
+        });
+    }
+
+    if (name !== undefined) {
+        const trimmedName = name.trim();
+        if (trimmedName === "") {
+            return res.status(400).json({ message: "Name cannot be empty" });
+        }
+        student.name = trimmedName;
+    }
+
+
+    if (course !== undefined) {
+        const trimmedCourse = course.trim();
+        if (trimmedCourse === "") {
+            return res.status(400).json({ message: "Course cannot be empty" });
+        }
+        student.course = trimmedCourse;
+    }
+    return res.status(200).json({
+        message: "Student updated successfully",
+        student: student
+    });
+});
+
+
 // Health check
 app.get("/api/health", (req, res) => {
     res.json({

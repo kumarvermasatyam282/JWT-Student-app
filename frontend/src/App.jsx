@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import swal from "sweetalert2";
 import "./App.css";
  
 const API = "https://jwt-student-app-2-ewnp.onrender.com/api";
@@ -69,7 +70,7 @@ function App() {
             );
             
             if (duplicate) {
-            window.alert("Student already exists");
+            swal.fire("Student already exists");
             return;
         }
         try {
@@ -112,6 +113,28 @@ function App() {
         } catch (error) {
             setMessage(
                 error.response?.data?.message || "Delete failed"
+            );
+        }
+    };
+
+    const updateStudent = async (id, updatedName, updatedCourse) => {
+        try {
+            await axios.put(
+                `${API}/students/${id}`,
+                { name: updatedName, course: updatedCourse },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+            
+            await fetchStudents();
+            setMessage("Student updated successfully!");
+        }
+        catch (error) {
+            setMessage(
+                error.response?.data?.message || "Update failed"
             );
         }
     };
@@ -206,6 +229,9 @@ function App() {
                                             }
                                         >
                                             Delete
+                                        </button>
+                                        <button onClick={() => editStudent(student)}>
+                                            Edit
                                         </button>
                                     </td>
                                 </tr>
