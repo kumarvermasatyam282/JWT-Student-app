@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import swal from "sweetalert2";
 import "./App.css";
 
 const API = "https://jwt-student-app-2-ewnp.onrender.com/api";
