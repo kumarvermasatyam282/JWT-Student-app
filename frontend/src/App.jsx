@@ -62,8 +62,11 @@ function App() {
     // Add a student
     const addStudent = async (e) => {
         e.preventDefault();
-        const duplicate = students.some((student) => student.name.toLowerCase() === name.toLowerCase() 
-        && student.course.toLowerCase() === course.toLowerCase());
+        const duplicate = students.some(
+            (student) => 
+                student.name.toIgnoreCase() === name.toIgnoreCase()  && 
+                student.course.toIgnoreCase() === course.toIgnoreCase()
+            );
             
             if (duplicate) {
             window.alert("Student already exists");
