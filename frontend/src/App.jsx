@@ -89,47 +89,67 @@ function App() {
     }
   };
 
-  const handleEdit = (student) => {
-    Swal.fire({
-      title: 'Update Student Info',
-      html: `
-        <div style="text-align: left;">
-          <label>Name</label>
-          <input id="edit-name" class="swal2-input" value="${student.name}">
-          <label>Course</label>
-          <input id="edit-course" class="swal2-input" value="${student.course}">
-        </div>
-      `,
-      showCancelButton: true,
-      confirmButtonText: 'Save Changes',
-      focusConfirm: false,
-      preConfirm: () => {
-        const name = document.getElementById('edit-name').value;
-        const course = document.getElementById('edit-course').value;
-        if (!name || !course) {
-          Swal.showValidationMessage(`Please enter both name and course`);
-        }
-        return { name, course };
+
+const handleEdit = (student) => {
+  const studentId = student.id || student._id;
+
+  if (!studentId) {
+    Swal.fire("Error", "Student ID is missing!", "error");
+    return;
+  }
+
+  Swal.fire({
+    title: "Update Student Info",
+    html: `
+      <div style="text-align: left;">
+        <label>Name</label>
+        <input id="edit-name" class="swal2-input" value="${student.name}">
+        <label>Course</label>
+        <input id="edit-course" class="swal2-input" value="${student.course}">
+      </div>
+    `,
+    showCancelButton: true,
+    confirmButtonText: "Save Changes",
+    focusConfirm: false,
+    preConfirm: () => {
+      const name = document.getElementById("edit-name").value.trim();
+      const course = document.getElementById("edit-course").value.trim();
+
+      if (!name || !course) {
+        Swal.showValidationMessage("Please enter both name and course");
+        return false;
       }
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          // Check that your backend API matches this URL: /api/students/:id
-          await axios.put(
-            `${API}/students/${student.id}`, 
-            { name: result.value.name, course: result.value.course },
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
-          
-          Swal.fire('Saved!', 'Student information updated.', 'success');
-          fetchStudents(); // Refresh the table
-        } catch (error) {
-          console.error("Update error:", error);
-          Swal.fire('Error', error.response?.data?.message || 'Update failed', 'error');
-        }
+
+      return { name, course };
+    }
+  }).then(async (result) => {
+    if (result.isConfirmed) {
+      try {
+        const response = await axios.put(
+          `${API}/students/${studentId}`,
+          result.value,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
+        Swal.fire("Saved!", "Student information updated.", "success");
+        fetchStudents();
+
+      } catch (error) {
+        console.error("Update error:", error.response?.data || error);
+        Swal.fire(
+          "Error",
+          error.response?.data?.message || "Update failed",
+          "error"
+        );
       }
-    });
-  };
+    }
+  });
+};
+
 
   const logout = () => {
     localStorage.clear();
