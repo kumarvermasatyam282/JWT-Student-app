@@ -125,7 +125,7 @@ const handleEdit = (student) => {
   }).then(async (result) => {
     if (result.isConfirmed) {
       try {
-        const response = await axios.put(
+        const response = await axios.patch(
           `${API}/students/${studentId}`,
           result.value,
           {
@@ -225,8 +225,8 @@ const handleEdit = (student) => {
             </thead>
             <tbody>
               {students.map((student) => (
-                <tr key={student.id}>
-                  <td>{student.id}</td>
+                <tr key={student.id || student._id}>
+                <td>{student.id || student._id}</td>
                   <td>{student.name}</td>
                   <td>{student.course}</td>
                   <td>
