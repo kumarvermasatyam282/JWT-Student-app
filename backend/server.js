@@ -10,7 +10,7 @@ app.use(cors({
     origin: [ "http://localhost:5173",
         "https://jwt-student-app-murex.vercel.app/"
     ],
-    method :["GET" , "PUSH" , "POST" , "PATCH" , "DELETE"],
+    method: ["GET", "PUSH", "POST", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorizationn"]
 }));
 app.use(express.json());
@@ -102,6 +102,8 @@ function verifyToken(req, res, next) {
  
 // GET /api/students - protected endpoint
 app.get("/api/students", verifyToken, (req, res) => {
+    const students = req.body;
+    
     res.json({
         message: "Students retrieved successfully",
         user: req.user.username,
