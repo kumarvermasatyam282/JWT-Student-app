@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import Swal from "sweetalert2";
 import axios from "axios";
 import "./App.css";
 
@@ -60,7 +61,7 @@ function App() {
       (s) => s.name.toLowerCase() === name.toLowerCase() && s.course.toLowerCase() === course.toLowerCase()
     );
     if (duplicate) {
-      swal.fire("Student already exists");
+      Swal.fire("Student already exists");
       return;
     }
     try {
@@ -89,7 +90,7 @@ function App() {
   };
 
   const handleEdit = (student) => {
-    swal.fire({
+    Swal.fire({
       title: 'Update Student Info',
       html: `
         <div style="text-align: left;">
@@ -106,7 +107,7 @@ function App() {
         const name = document.getElementById('edit-name').value;
         const course = document.getElementById('edit-course').value;
         if (!name || !course) {
-          swal.showValidationMessage(`Please enter both name and course`);
+          Swal.showValidationMessage(`Please enter both name and course`);
         }
         return { name, course };
       }
@@ -120,11 +121,11 @@ function App() {
             { headers: { Authorization: `Bearer ${token}` } }
           );
           
-          swal.fire('Saved!', 'Student information updated.', 'success');
+          Swal.fire('Saved!', 'Student information updated.', 'success');
           fetchStudents(); // Refresh the table
         } catch (error) {
           console.error("Update error:", error);
-          swal.fire('Error', error.response?.data?.message || 'Update failed', 'error');
+          Swal.fire('Error', error.response?.data?.message || 'Update failed', 'error');
         }
       }
     });
