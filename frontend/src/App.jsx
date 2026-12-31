@@ -90,30 +90,41 @@ function App() {
 
   const handleEdit = (student) => {
     swal.fire({
-      title: 'Update Student',
+      title: 'Update Student Info',
       html: `
-        <input id="edit-name" class="swal2-input" placeholder="Name" value="${student.name}">
-        <input id="edit-course" class="swal2-input" placeholder="Course" value="${student.course}">
+        <div style="text-align: left;">
+          <label>Name</label>
+          <input id="edit-name" class="swal2-input" value="${student.name}">
+          <label>Course</label>
+          <input id="edit-course" class="swal2-input" value="${student.course}">
+        </div>
       `,
       showCancelButton: true,
-      confirmButtonText: 'Update',
+      confirmButtonText: 'Save Changes',
+      focusConfirm: false,
       preConfirm: () => {
-        return {
-          newName: document.getElementById('edit-name').value,
-          newCourse: document.getElementById('edit-course').value
+        const name = document.getElementById('edit-name').value;
+        const course = document.getElementById('edit-course').value;
+        if (!name || !course) {
+          swal.showValidationMessage(`Please enter both name and course`);
         }
+        return { name, course };
       }
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          await axios.put(`${API}/students/${student.id}`, 
-            { name: result.value.newName, course: result.value.newCourse },
+          // Check that your backend API matches this URL: /api/students/:id
+          await axios.put(
+            `${API}/students/${student.id}`, 
+            { name: result.value.name, course: result.value.course },
             { headers: { Authorization: `Bearer ${token}` } }
           );
-          fetchStudents();
-          swal.fire("Updated!", "Student has been updated.", "success");
-        } catch (err) {
-          swal.fire("Error", "Update failed", "error");
+          
+          swal.fire('Saved!', 'Student information updated.', 'success');
+          fetchStudents(); // Refresh the table
+        } catch (error) {
+          console.error("Update error:", error);
+          swal.fire('Error', error.response?.data?.message || 'Update failed', 'error');
         }
       }
     });
