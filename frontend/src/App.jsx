@@ -70,7 +70,7 @@ function App() {
             );
             
             if (duplicate) {
-            swal.fire("Student already exists");
+            window.alert("Student already exists");
             return;
         }
         try {
