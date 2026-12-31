@@ -64,8 +64,8 @@ function App() {
         e.preventDefault();
         const duplicate = students.some(
             (student) => 
-                student.name.toIgnoreCase() === name.toIgnoreCase()  && 
-                student.course.toIgnoreCase() === course.toIgnoreCase()
+                student.name.toLowerCase() === name.toLowerCase()  && 
+                student.course.toLowerCase() === course.toLowerCase()
             );
             
             if (duplicate) {
